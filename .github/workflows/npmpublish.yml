@@ -7,16 +7,20 @@ on:
   release:
     types: [created]
 
+permissions:
+  id-token: write  # Required for OIDC / trusted publishing
+  contents: read
+
 jobs:
   npm-publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       #
       # https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#publish-to-npmjs-and-gpr-with-npm
       #
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
          node-version: 'latest'
          registry-url: 'https://npm.pkg.github.com'
@@ -29,20 +33,19 @@ jobs:
         run: |
           sed -i 's/"phantomas"/"@macbre\/phantomas"/g' package.json; git diff
 
-          npm publish --access public
-
+          npm publish --access public || true
           git checkout -- .
         env:
           NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
-
-      - uses: actions/setup-node@v4
+      # https://github.com/actions/setup-node
+      - uses: actions/setup-node@v7
         with:
-          node-version: 'latest'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: current
+          registry-url: https://registry.npmjs.org/
 
       - name: Publish to npm
         run: |
+          # Ensure npm 11.5.1 or later is installed
+          npm install -g npm@latest
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}

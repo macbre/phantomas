@@ -92,6 +92,11 @@
             "args": null
         },
         {
+            "name": "clone3",
+            "action": "SCMP_ACT_ALLOW",
+            "args": null
+        },
+        {
             "name": "close",
             "action": "SCMP_ACT_ALLOW",
             "args": null
@@ -827,6 +832,11 @@
             "args": null
         },
         {
+            "name": "openat2",
+            "action": "SCMP_ACT_ALLOW",
+            "args": null
+        },
+        {
             "name": "pause",
             "action": "SCMP_ACT_ALLOW",
             "args": null
@@ -1338,6 +1348,11 @@
         },
         {
             "name": "statfs64",
+            "action": "SCMP_ACT_ALLOW",
+            "args": null
+        },
+        {
+            "name": "statx",
             "action": "SCMP_ACT_ALLOW",
             "args": null
         },

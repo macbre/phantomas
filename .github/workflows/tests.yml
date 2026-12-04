@@ -10,7 +10,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories
+    #
+    # Use Ubuntu 22.04 to simplify running Chrome in a sandbox
+    # https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md
+    runs-on: ubuntu-22.04
     timeout-minutes: 5
 
     strategy:
@@ -18,9 +22,10 @@ jobs:
       matrix:
         # https://github.com/nodejs/release#release-schedule
         # https://github.com/actions/setup-node#supported-version-syntax
+        # https://nodejs.org/en/about/previous-releases
         node-version:
-        - "lts/*"
-        - "latest"
+        - "lts/*"   # Active LTS (e.g. 24.x)
+        - "current" # Current (e.g. 26.x)
 
     services:
       # https://github.com/postmanlabs/httpbin
@@ -31,9 +36,10 @@ jobs:
           - "5555:80"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
+      # TODO: back to @v7 once a release includes actions/setup-node#1668 (skips prereleases for "current")
+      uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
       with:
         cache: npm
         node-version: ${{ matrix.node-version }}
@@ -66,7 +72,7 @@ jobs:
     - name: Run example script
       env:
         DEBUG: "phantomas:browser"
-      run: node examples/index.js https://gf.dev/http3-test
+      run: node examples/index.js https://mozilla.org/
 
     - name: Run tests
       run: |
@@ -82,7 +88,7 @@ jobs:
     # upload coverage report for just one of Node.js version matrix runs
     - name: Upload coverage report to Coveralls
       if: matrix.node-version == '16.x'
-      uses: coverallsapp/github-action@v2.3.0
+      uses: coverallsapp/github-action@v2.3.8
       continue-on-error: true
       with:
         github-token: ${{ github.token }}
