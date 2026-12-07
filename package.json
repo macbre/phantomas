@@ -34,7 +34,7 @@
     "decamelize": "^6.0.1",
     "fast-stats": "^0.0.7",
     "js-yaml": "^4.1.1",
-    "puppeteer": "^25.1.0"
+    "puppeteer": "^26.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
